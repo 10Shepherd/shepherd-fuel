@@ -70,9 +70,7 @@ function Fuel.getProfile(vehicle)
         profile = buildProfile(model, vehicleType or 'automobile')
 
         -- A nil type means the entity isn't ready yet, so don't remember that answer
-        if vehicleType then
-            profiles[model] = profile
-        end
+        if vehicleType then profiles[model] = profile end
     end
 
     return profile
@@ -116,6 +114,6 @@ for id, data in ipairs(Config.Stations) do
         radius = radius,
         prop = data.prop,
         hose = data.hose or Config.Distances.hose,
-        blip = data.blip ~= false
+        blip = data.blip ~= false,
     }
 end

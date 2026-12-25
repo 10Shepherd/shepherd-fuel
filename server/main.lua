@@ -48,7 +48,7 @@ lib.callback.register('shepherd-fuel:server:quote', function(source, data)
         fuel = quote.fuel,
         units = quote.units,
         tank = quote.profile.tank,
-        fuelType = quote.profile.fuelType
+        fuelType = quote.profile.fuelType,
     }
 end)
 
@@ -124,7 +124,7 @@ if Config.AdminCommand.enabled then
     lib.addCommand(Config.AdminCommand.name, {
         help = locale('command_help'),
         params = { { name = 'percent', type = 'number', help = '0-100' } },
-        restricted = Config.AdminCommand.group
+        restricted = Config.AdminCommand.group,
     }, function(source, args)
         if source == 0 or not Fuel.isNumber(args.percent) then return end
 
@@ -132,7 +132,8 @@ if Config.AdminCommand.enabled then
 
         TriggerClientEvent('ox_lib:notify', source, {
             type = ok and 'success' or 'error',
-            description = ok and locale('command_done', math.floor(Fuel.clamp(args.percent, 0, 100))) or locale('command_no_vehicle')
+            description = ok and locale('command_done', math.floor(Fuel.clamp(args.percent, 0, 100)))
+                or locale('command_no_vehicle'),
         })
     end)
 end
@@ -164,17 +165,27 @@ local function checkConfig()
 
     check(Config.DefaultVehicle.fuelType, 'Config.DefaultVehicle')
     check(Config.ElectricVehicle.fuelType, 'Config.ElectricVehicle')
-    for name, data in pairs(Config.Types) do check(data.fuelType, 'Config.Types.' .. name) end
-    for class, data in pairs(Config.Classes) do check(data.fuelType, ('Config.Classes[%s]'):format(class)) end
-    for model, data in pairs(Config.Models) do check(data.fuelType, 'Config.Models.' .. model) end
-    for _, fuelType in ipairs(Config.JerryCan.fuelTypes) do check(fuelType, 'Config.JerryCan') end
+    for name, data in pairs(Config.Types) do
+        check(data.fuelType, 'Config.Types.' .. name)
+    end
+    for class, data in pairs(Config.Classes) do
+        check(data.fuelType, ('Config.Classes[%s]'):format(class))
+    end
+    for model, data in pairs(Config.Models) do
+        check(data.fuelType, 'Config.Models.' .. model)
+    end
+    for _, fuelType in ipairs(Config.JerryCan.fuelTypes) do
+        check(fuelType, 'Config.JerryCan')
+    end
     check(Config.JerryCan.startingFuel, 'Config.JerryCan.startingFuel')
 
     for _, station in ipairs(Fuel.stations) do
-        for _, fuelType in ipairs(station.fuels) do check(fuelType, station.label) end
+        for _, fuelType in ipairs(station.fuels) do
+            check(fuelType, station.label)
+        end
 
         if #station.fuels > 1 and Fuel.sells(station, 'electric') then
-            lib.print.error(("%s sells electricity and fuel, split it into two stations"):format(station.label))
+            lib.print.error(('%s sells electricity and fuel, split it into two stations'):format(station.label))
         end
     end
 end

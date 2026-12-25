@@ -17,9 +17,7 @@ local function setFuel(vehicle, record, fuel, force)
     local change = math.abs(record.fuel - record.published)
     local ranOut = record.fuel == 0 and record.published > 0
 
-    if ranOut or change >= Config.State.publishStep or (force and change > 0) then
-        publish(vehicle, record)
-    end
+    if ranOut or change >= Config.State.publishStep or (force and change > 0) then publish(vehicle, record) end
 end
 
 -- Returns the vehicle's record, creating it if needed. Nil if it isn't a vehicle that uses fuel.
@@ -61,9 +59,7 @@ end
 function Ledger.flush(vehicle)
     local record = records[vehicle]
 
-    if record and DoesEntityExist(vehicle) then
-        setFuel(vehicle, record, record.fuel, true)
-    end
+    if record and DoesEntityExist(vehicle) then setFuel(vehicle, record, record.fuel, true) end
 end
 
 function Ledger.export()
@@ -74,7 +70,7 @@ function Ledger.export()
             vehicles[#vehicles + 1] = {
                 netId = NetworkGetNetworkIdFromEntity(vehicle),
                 model = Fuel.hash(GetEntityModel(vehicle)),
-                fuel = record.fuel
+                fuel = record.fuel,
             }
         end
     end
@@ -105,9 +101,7 @@ AddStateBagChangeHandler(key, nil, function(bagName, _, value)
     SetTimeout(250, function()
         record.restoring = nil
 
-        if records[vehicle] == record and DoesEntityExist(vehicle) then
-            publish(vehicle, record)
-        end
+        if records[vehicle] == record and DoesEntityExist(vehicle) then publish(vehicle, record) end
     end)
 end)
 

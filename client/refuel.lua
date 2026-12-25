@@ -12,16 +12,35 @@ function Refuel.isBusy()
     return busy
 end
 
--- Distance from a point to the vehicle's bounding box, so long vehicles work the same as small ones
-function Refuel.getDistance(vehicle, coords)
-    local min, max = GetModelDimensions(GetEntityModel(vehicle))
+local function getBoxDistance(vehicle, coords, min, max)
     local offset = GetOffsetFromEntityGivenWorldCoords(vehicle, coords.x, coords.y, coords.z)
 
-    return #(offset - vec3(
-        Fuel.clamp(offset.x, min.x, max.x),
-        Fuel.clamp(offset.y, min.y, max.y),
-        Fuel.clamp(offset.z, min.z, max.z)
-    ))
+    return #(
+        offset
+        - vec3(
+            Fuel.clamp(offset.x, min.x, max.x),
+            Fuel.clamp(offset.y, min.y, max.y),
+            Fuel.clamp(offset.z, min.z, max.z)
+        )
+    )
+end
+
+-- Distance from a point to the vehicle's bounding box, so long vehicles work the same as small ones
+function Refuel.getDistance(vehicle, coords)
+    return getBoxDistance(vehicle, coords, GetModelDimensions(GetEntityModel(vehicle)))
+end
+
+-- The same, for measuring one vehicle against many points. Only looks the bounding box up once.
+function Refuel.distanceFrom(vehicle)
+    local min, max
+
+    return function(coords)
+        if not min then
+            min, max = GetModelDimensions(GetEntityModel(vehicle))
+        end
+
+        return getBoxDistance(vehicle, coords, min, max)
+    end
 end
 
 -- Not many vehicles have a petrol cap bone, so fall back to a rear wheel
@@ -67,7 +86,9 @@ end
 local function approach(vehicle, station, dispenser)
     local stand, face = getPositions(vehicle)
 
-    local canWalk = Config.Refuel.walkToVehicle and station and stand
+    local canWalk = Config.Refuel.walkToVehicle
+        and station
+        and stand
         and #(stand - station.dispensers[dispenser]) <= station.hose
 
     if canWalk and flatDistance(GetEntityCoords(cache.ped), stand) > 0.7 then
@@ -122,7 +143,7 @@ local function askTarget(quote, title)
     local description = locale('dialog_fill', fuelType.label, quote.units, fuelType.unit)
 
     local input = lib.inputDialog(('%s: %s'):format(title, description), {
-        { type = 'slider', label = locale('dialog_target') .. ' (%)', default = 100, min = min, max = 100, step = 1 }
+        { type = 'slider', label = locale('dialog_target') .. ' (%)', default = 100, min = min, max = 100, step = 1 },
     })
 
     return input and math.floor(tonumber(input[1]) or 100)
@@ -142,9 +163,7 @@ local function showResult(data)
         message = locale('stopped_refuel', data.units, data.unit)
     end
 
-    if not isComplete and data.reason ~= 'cancelled' then
-        notify('error', locale(data.reason))
-    end
+    if not isComplete and data.reason ~= 'cancelled' then notify('error', locale(data.reason)) end
 
     notify(isComplete and 'success' or 'inform', message)
 end
@@ -154,29 +173,25 @@ RegisterNetEvent('shepherd-fuel:client:finished', function(id, data)
 
     result = { id = id, data = data }
 
-    if id == activeId and lib.progressActive() then
-        lib.cancelProgress()
-    end
+    if id == activeId and lib.progressActive() then lib.cancelProgress() end
 end)
 
 local modes = {
     pump = { animation = 'pump', label = 'progress_refuel' },
     charger = { animation = 'charger', label = 'progress_charge' },
     can = { animation = 'jerryCan', label = 'progress_pour' },
-    siphon = { animation = 'siphon', label = 'progress_siphon' }
+    siphon = { animation = 'siphon', label = 'progress_siphon' },
 }
 
 -- mode is 'pump', 'can' or 'siphon'. Only 'pump' has a station.
 local function fill(mode, vehicle, station, dispenser)
-    if not NetworkGetEntityIsNetworked(vehicle) then
-        return notify('error', locale('not_networked'))
-    end
+    if not NetworkGetEntityIsNetworked(vehicle) then return notify('error', locale('not_networked')) end
 
     local data = {
         mode = mode,
         netId = NetworkGetNetworkIdFromEntity(vehicle),
         station = station and station.id,
-        dispenser = dispenser
+        dispenser = dispenser,
     }
 
     local quote = request('quote', data)
@@ -210,7 +225,7 @@ local function fill(mode, vehicle, station, dispenser)
             useWhileDead = false,
             canCancel = true,
             disable = { move = true, car = true, combat = true },
-            anim = anim
+            anim = anim,
         })
 
         if not completed and not (result and result.id == activeId) then
@@ -219,7 +234,9 @@ local function fill(mode, vehicle, station, dispenser)
     end
 
     local timeout = GetGameTimer() + 5000
-    while not (result and result.id == activeId) and GetGameTimer() < timeout do Wait(50) end
+    while not (result and result.id == activeId) and GetGameTimer() < timeout do
+        Wait(50)
+    end
 
     if result and result.id == activeId then
         activeId = nil
@@ -277,7 +294,13 @@ local function fillCan(station, dispenser)
     end
 
     local input = lib.inputDialog(locale('dialog_can'), {
-        { type = 'select', label = locale('dialog_can_type'), options = options, default = options[1].value, required = true }
+        {
+            type = 'select',
+            label = locale('dialog_can_type'),
+            options = options,
+            default = options[1].value,
+            required = true,
+        },
     })
 
     if not input then return end

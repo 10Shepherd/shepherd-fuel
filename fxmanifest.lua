@@ -10,7 +10,7 @@ dependencies {
     '/server:7290',
     '/onesync',
     'ox_lib',
-    'ox_target'
+    'ox_target',
 }
 
 shared_scripts {
@@ -19,14 +19,14 @@ shared_scripts {
     'config/vehicles.lua',
     'config/stations.lua',
     'data/vehicle_classes.lua',
-    'shared/fuel.lua'
+    'shared/fuel.lua',
 }
 
 client_scripts {
     'client/state.lua',
     'client/jerrycan.lua',
     'client/refuel.lua',
-    'client/stations.lua'
+    'client/stations.lua',
 }
 
 server_scripts {
@@ -34,9 +34,9 @@ server_scripts {
     'server/ledger.lua',
     'server/jerrycan.lua',
     'server/sessions.lua',
-    'server/main.lua'
+    'server/main.lua',
 }
 
 files {
-    'locales/*.json'
+    'locales/*.json',
 }

@@ -30,9 +30,7 @@ end
 function JerryCan.spill(source, units)
     local can = cans[source]
 
-    if can and units >= 0 and units < can.units then
-        can.units = units
-    end
+    if can and units >= 0 and units < can.units then can.units = units end
 end
 
 function JerryCan.lose(source)

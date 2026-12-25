@@ -74,7 +74,9 @@ function Sessions.check(source, request)
         if #(GetEntityCoords(ped) - coords) > hose + reach then return false, 'too_far_vehicle' end
     end
 
-    if #GetEntityVelocity(vehicle) > (profile.maxSpeed or Config.Refuel.maxVehicleSpeed) then return false, 'vehicle_moving' end
+    if #GetEntityVelocity(vehicle) > (profile.maxSpeed or Config.Refuel.maxVehicleSpeed) then
+        return false, 'vehicle_moving'
+    end
     if GetIsVehicleEngineRunning(vehicle) and not allowsEngine(profile, request.mode) then return false, 'engine_on' end
 
     return true
@@ -159,7 +161,7 @@ local function finish(session, reason)
             units = session.delivered,
             unit = session.profile.fuel.unit,
             electric = not session.profile.fuel.liquid,
-            mode = session.request.mode
+            mode = session.request.mode,
         })
     end
 end
@@ -200,7 +202,9 @@ local function catchesFire(session, now)
     local seconds = (now - session.lastRoll) / 1000
     session.lastRoll = now
 
-    return Config.EngineFire.enabled and session.request.mode ~= 'siphon' and session.profile.fuel.liquid
+    return Config.EngineFire.enabled
+        and session.request.mode ~= 'siphon'
+        and session.profile.fuel.liquid
         and GetIsVehicleEngineRunning(session.vehicle)
         and math.random() < Config.EngineFire.chance / 100 * seconds
 end
@@ -265,7 +269,7 @@ function Sessions.start(source, request, target)
         delivered = 0.0,
         started = GetGameTimer(),
         lastRoll = GetGameTimer(),
-        duration = math.max(1500, math.ceil(seconds * 1000))
+        duration = math.max(1500, math.ceil(seconds * 1000)),
     }
 
     byPlayer[source] = session

@@ -10,9 +10,7 @@ function State.getFuel(vehicle)
 end
 
 local function applyFuel(vehicle, fuel)
-    if math.abs(GetVehicleFuelLevel(vehicle) - fuel) > 0.05 then
-        SetVehicleFuelLevel(vehicle, fuel + 0.0)
-    end
+    if math.abs(GetVehicleFuelLevel(vehicle) - fuel) > 0.05 then SetVehicleFuelLevel(vehicle, fuel + 0.0) end
 end
 
 -- The game's own fuel use would fight with the server's numbers
@@ -22,9 +20,7 @@ AddStateBagChangeHandler(key, nil, function(bagName, _, value)
     if type(value) ~= 'number' then return end
 
     local vehicle = GetEntityFromStateBagName(bagName)
-    if vehicle ~= 0 and IsEntityAVehicle(vehicle) then
-        applyFuel(vehicle, value)
-    end
+    if vehicle ~= 0 and IsEntityAVehicle(vehicle) then applyFuel(vehicle, value) end
 end)
 
 local function warnIfLow(vehicle, fuel, last)
@@ -40,7 +36,7 @@ local function warnIfLow(vehicle, fuel, last)
         if fuel <= level and last > level then
             return lib.notify({
                 type = 'warning',
-                description = locale(isElectric and 'low_battery' or 'low_fuel', math.ceil(fuel))
+                description = locale(isElectric and 'low_battery' or 'low_fuel', math.ceil(fuel)),
             })
         end
     end

@@ -37,7 +37,10 @@ local function checkAmmo()
         lastAmmo = ammo
         if ammo < 1 then applyUnits(0) end
 
-        TriggerServerEvent('shepherd-fuel:server:spill', ammo <= 1 and 0.0 or ammo / getMaxAmmo() * Config.JerryCan.capacity)
+        TriggerServerEvent(
+            'shepherd-fuel:server:spill',
+            ammo <= 1 and 0.0 or ammo / getMaxAmmo() * Config.JerryCan.capacity
+        )
     end
 end
 

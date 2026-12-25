@@ -18,7 +18,7 @@ Config.Types = {
     plane = { fuelType = 'aviation', tank = 1000.0, perKm = 1.0, idle = 0.6, reach = 35.0 },
     submarine = { fuelType = 'diesel', tank = 150.0, perKm = 3.0, reach = 12.0, maxSpeed = 3.0 },
     trailer = { fuelType = 'none' },
-    train = { fuelType = 'none' }
+    train = { fuelType = 'none' },
 }
 
 -- https://docs.fivem.net/natives/?_0x29439776AAA00A62
@@ -39,13 +39,14 @@ Config.Classes = {
     [18] = { tank = 80.0, reach = 7.0 }, -- Emergency
     [19] = { fuelType = 'diesel', tank = 250.0, reach = 9.0 }, -- Military
     [20] = { fuelType = 'diesel', tank = 300.0, perKm = 1.4, reach = 10.0 }, -- Commercial
-    [21] = { fuelType = 'none' } -- Trains
+    [21] = { fuelType = 'none' }, -- Trains
 }
 
 -- Applied to everything in Config.ElectricModels
 Config.ElectricVehicle = { fuelType = 'electric', tank = 75.0, perKm = 1.8, idle = 0.05 }
 
 -- The models GTA itself flags as electric
+-- stylua: ignore
 Config.ElectricModels = {
     'airtug', 'buffalo5', 'caddy', 'caddy2', 'caddy3', 'coureur', 'cyclone', 'cyclone2', 'imorgon', 'iwagen',
     'khamelion', 'minitank', 'neon', 'omnisegt', 'powersurge', 'raiden', 'rcbandito', 'surge', 'tezeract',
@@ -68,5 +69,5 @@ Config.Models = {
     trash2 = { fuelType = 'diesel', tank = 200.0 },
     cargoplane = { tank = 4000.0, reach = 60.0 },
     jet = { tank = 4000.0, reach = 60.0 },
-    kosatka = { fuelType = 'none' }
+    kosatka = { fuelType = 'none' },
 }
