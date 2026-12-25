@@ -95,6 +95,19 @@ lib.callback.register('shepherd-fuel:server:fillCan', function(source, data)
     return result or { error = fillReason }
 end)
 
+RegisterNetEvent('shepherd-fuel:server:holdCan', function()
+    if Config.JerryCan.enabled and not isLimited(source, 'holdCan') then JerryCan.hold(source) end
+end)
+
+RegisterNetEvent('shepherd-fuel:server:spill', function(units)
+    if not Fuel.isNumber(units) or isLimited(source, 'spill') or Sessions.isBusy(source) then return end
+    JerryCan.spill(source, units)
+end)
+
+RegisterNetEvent('shepherd-fuel:server:lostCan', function()
+    if not Sessions.isBusy(source) then JerryCan.lose(source) end
+end)
+
 AddEventHandler('playerDropped', function()
     Sessions.drop(source)
     limits[source] = nil
@@ -155,6 +168,7 @@ local function checkConfig()
     for class, data in pairs(Config.Classes) do check(data.fuelType, ('Config.Classes[%s]'):format(class)) end
     for model, data in pairs(Config.Models) do check(data.fuelType, 'Config.Models.' .. model) end
     for _, fuelType in ipairs(Config.JerryCan.fuelTypes) do check(fuelType, 'Config.JerryCan') end
+    check(Config.JerryCan.startingFuel, 'Config.JerryCan.startingFuel')
 
     for _, station in ipairs(Fuel.stations) do
         for _, fuelType in ipairs(station.fuels) do check(fuelType, station.label) end

@@ -28,6 +28,7 @@ It's written against ox_lib 3.42 and ox_target 1.18.
 - The engine has to be off. Holding the exit key when you get out turns it off. `Config.Refuel.requireEngineOff` removes the rule.
 - Press X to stop early. You keep what went in.
 - Target a pump to fill a jerry can. Hold the can and target a vehicle to pour it, or to siphon fuel out while it's empty of people.
+- The can's ammo is the fuel in it. It goes up when you fill it and down as you pour, including onto the ground.
 
 `/setfuel <percent>` sets the vehicle you're in. It's limited to `group.admin`.
 
@@ -117,7 +118,7 @@ exports['shepherd-fuel']:GetFuelType(vehicle)
 
 ## Limits
 
-- The jerry can is the plain GTA weapon, and its contents belong to the player rather than the can.
+- The jerry can is the plain GTA weapon, and its contents belong to the player rather than the can. One from a weapon menu starts empty, which shows as 1 ammo. Set `Config.JerryCan.startingFuel` to `'gasoline'` to start them full. Spawning another while you still have one doesn't refill it.
 - By default FiveM lets clients write to the state of vehicles they own. This script never reads that back, and puts its own value in place again.
 - Engine state and speed come from whoever is driving, because that's how FiveM syncs vehicles. A modified client could fake them to burn less fuel, but can't add any.
 
@@ -132,6 +133,7 @@ exports['shepherd-fuel']:GetFuelType(vehicle)
 - [ ] **Cancelling:** stop with X, by dying, by deleting the vehicle and by starting the engine. The animation stops each time, and the vehicle keeps what was delivered
 - [ ] **Siphoning:** fuel moves from the vehicle to the can. It's refused with someone inside, on an EV, and with a full can or one holding the other fuel
 - [ ] **Engine fires:** with it enabled and `chance` at `50.0`, refuel with the engine on and it catches fire. A charger still refuses
+- [ ] **Jerry can ammo:** it's full after filling at a pump, drops as you pour into a vehicle or on the ground, rises as you siphon, and stays right after switching weapons. A can from a weapon menu starts at 1 and can't be poured until it's filled
 - [ ] **Two players:** both see the same level after a fill, after swapping drivers, and after one drives away and back. The second player can't fill a vehicle that's already being filled
 - [ ] **Bad requests:** from a client console or test resource, call `lib.callback.await('shepherd-fuel:server:start', false, { mode = 'pump', netId = 1, station = 1, dispenser = 1, target = 9999 })` and `Entity(vehicle).state:set('fuel', 100, true)`. The first is refused and the second reverts
 - [ ] **Restart:** `restart shepherd-fuel` during a fill. The animation clears, and the vehicle and jerry can keep their levels

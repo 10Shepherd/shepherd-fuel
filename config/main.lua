@@ -60,6 +60,7 @@ Config.JerryCan = {
     capacity = 20.0, -- units
     flow = 2.0, -- units per second when pouring
     fuelTypes = { 'gasoline', 'diesel' },
+    startingFuel = false, -- cans from a weapon menu or pickup start empty. Set a fuel type to start them full of it
 
     -- Taking fuel out of a parked vehicle, into the can
     siphon = {
@@ -72,7 +73,9 @@ Config.JerryCan = {
 Config.RateLimits = {
     quote = 500,
     start = 1500,
-    fillCan = 2000
+    fillCan = 2000,
+    holdCan = 500,
+    spill = 500
 }
 
 -- Percent. The driver gets one warning at each

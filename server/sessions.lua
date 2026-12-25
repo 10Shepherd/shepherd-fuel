@@ -189,6 +189,8 @@ local function deliver(session, now)
         Ledger.add(session.vehicle, amount / tank * 100)
     end
 
+    if mode ~= 'pump' then JerryCan.sync(session.source) end
+
     session.delivered = session.delivered + amount
 
     if progress >= 1.0 then finish(session, 'complete') end

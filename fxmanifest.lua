@@ -24,6 +24,7 @@ shared_scripts {
 
 client_scripts {
     'client/state.lua',
+    'client/jerrycan.lua',
     'client/refuel.lua',
     'client/stations.lua'
 }

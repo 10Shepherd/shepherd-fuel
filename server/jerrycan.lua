@@ -1,5 +1,5 @@
--- What's in each player's jerry can. The weapon itself is worthless without an entry here,
--- so spawning one with a menu gets you nothing. Lost when the player leaves.
+-- What's in each player's jerry can. The client shows it as the weapon's ammo, see client/jerrycan.lua.
+-- Lost when the player leaves.
 
 JerryCan = {}
 
@@ -8,6 +8,35 @@ local cans = {} -- [source] = { fuelType, units }
 
 function JerryCan.get(source)
     return cans[source]
+end
+
+function JerryCan.sync(source)
+    if cans[source] and DoesPlayerExist(source) then
+        TriggerClientEvent('shepherd-fuel:client:can', source, cans[source].units)
+    end
+end
+
+-- A can we haven't seen before, from a weapon menu or a pickup
+function JerryCan.hold(source)
+    if not cans[source] then
+        local fuelType = Config.JerryCan.startingFuel
+        cans[source] = { fuelType = fuelType, units = fuelType and Config.JerryCan.capacity or 0.0 }
+    end
+
+    JerryCan.sync(source)
+end
+
+-- Fuel poured on the ground. Lowering is all a client can do.
+function JerryCan.spill(source, units)
+    local can = cans[source]
+
+    if can and units >= 0 and units < can.units then
+        can.units = units
+    end
+end
+
+function JerryCan.lose(source)
+    cans[source] = nil
 end
 
 function JerryCan.isHolding(source)
@@ -36,6 +65,7 @@ function JerryCan.fill(source, fuelType)
 
     if not holding then giveCan(source) end
     cans[source] = { fuelType = fuelType, units = Config.JerryCan.capacity }
+    JerryCan.sync(source)
 
     return { refilled = holding }
 end
@@ -64,7 +94,7 @@ end
 
 -- Server ids aren't reused while the server is up, so these are still the same players
 for _, saved in ipairs(Snapshot.cans) do
-    if DoesPlayerExist(saved.source) and JerryCan.allows(saved.fuelType) then
+    if DoesPlayerExist(saved.source) and (saved.units <= 0 or JerryCan.allows(saved.fuelType)) then
         cans[saved.source] = { fuelType = saved.fuelType, units = saved.units }
     end
 end
