@@ -218,10 +218,9 @@ local function fill(mode, vehicle, station, dispenser)
 
     -- The bar is only for show, the server keeps its own time
     if not (result and result.id == activeId) then
-        local completed = lib.progressCircle({
+        local completed = lib.progressBar({
             label = locale(display.label),
             duration = session.duration,
-            position = 'bottom',
             useWhileDead = false,
             canCancel = true,
             disable = { move = true, car = true, combat = true },
