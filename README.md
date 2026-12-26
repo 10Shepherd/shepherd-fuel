@@ -142,6 +142,8 @@ exports['shepherd-fuel']:GetFuelType(vehicle)
 
 MIT with the Commons Clause, see [LICENSE](LICENSE). Use it, edit it and share it for free, but don't sell it, edited or not. Keep the license and credit with any copy you share.
 
+Running this on a server that takes donations is allowed. Selling the script itself, or a modified version of it, is not.
+
 ## Credits
 
 Pump positions come from [ox_fuel](https://github.com/overextended/ox_fuel), and charger, helipad and dock positions from [cdn-fuel](https://github.com/CodineDev/cdn-fuel). Vehicle classes come from [gta-v-data-dumps](https://github.com/DurtyFree/gta-v-data-dumps).
