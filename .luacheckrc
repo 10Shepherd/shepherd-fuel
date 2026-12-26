@@ -3,10 +3,12 @@ std = 'lua54'
 max_line_length = 160
 
 -- Tables this resource shares between its own files.
-globals = { 'Config', 'Fuel', 'JerryCan', 'Ledger', 'Refuel', 'Sessions', 'Snapshot', 'State', 'VehicleClasses' }
+globals = { 'Config', 'Fuel', 'JerryCan', 'Ledger', 'Refuel', 'Sessions', 'Snapshot', 'StaffLog',
+    'StaffLogSession', 'State', 'VehicleClasses' }
 
 -- FiveM and ox_lib globals the resource uses. Add new ones here, so typos in native names are still caught.
 read_globals = {
+    'Citizen', 'GetPlayerIdentifierByType', 'GetPlayerName', 'GetVehicleNumberPlateText', 'PerformHttpRequest', 'promise',
     'AddBlipForCoord', 'AddEventHandler', 'AddExplosion', 'AddStateBagChangeHandler',
     'AddTextComponentSubstringPlayerName', 'BeginTextCommandSetBlipName', 'ClearPedTasks',
     'CreateObjectNoOffset', 'CreateThread', 'DeleteEntity', 'DeleteResourceKvp', 'DoesEntityExist',

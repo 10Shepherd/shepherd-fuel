@@ -92,6 +92,11 @@ lib.callback.register('shepherd-fuel:server:fillCan', function(source, data)
     end
 
     local result, fillReason = JerryCan.fill(source, fuelType)
+
+    if result then
+        StaffLog('jerryCanFilled', source, { station = station, amount = Config.FuelTypes[fuelType].label })
+    end
+
     return result or { error = fillReason }
 end)
 
@@ -128,7 +133,10 @@ if Config.AdminCommand.enabled then
     }, function(source, args)
         if source == 0 or not Fuel.isNumber(args.percent) then return end
 
-        local ok = Ledger.set(GetVehiclePedIsIn(GetPlayerPed(source), false), args.percent)
+        local vehicle = GetVehiclePedIsIn(GetPlayerPed(source), false)
+        local ok = Ledger.set(vehicle, args.percent)
+
+        if ok then StaffLog('setFuel', source, { vehicle = vehicle }) end
 
         TriggerClientEvent('ox_lib:notify', source, {
             type = ok and 'success' or 'error',

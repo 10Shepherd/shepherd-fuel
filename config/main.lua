@@ -120,5 +120,19 @@ Config.AdminCommand = {
     group = 'group.admin',
 }
 
+-- Posts to a staff-only Discord channel. The webhook goes in server.cfg, above the ensure lines:
+--   set shepherd_fuel_log_webhook "https://discord.com/api/webhooks/..."
+Config.StaffLog = {
+    username = 'Fuel log',
+    events = {
+        refuelled = true, -- at a pump or charger. The busiest one, turn it off if it's too much
+        jerryCanFilled = true,
+        jerryCanPoured = true,
+        siphoned = true,
+        engineFire = true,
+        setFuel = true, -- the admin command
+    },
+}
+
 -- Prints to the server console when there's a new release on GitHub
 Config.VersionCheck = true

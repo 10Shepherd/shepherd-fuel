@@ -94,6 +94,16 @@ Every pump needs an entry, because the server checks distance against this list.
 
 GTA has no charger model, so chargers use a parking pay machine. If you stream a better one, set it at the top of `config/stations.lua`.
 
+## Discord log
+
+Add a webhook to `server.cfg`, above the `ensure` lines, to post refuels, jerry cans, siphoning, engine fires and `/setfuel` to a staff-only channel. Use `set`, not `setr` or `sets`:
+
+```cfg
+set shepherd_fuel_log_webhook "https://discord.com/api/webhooks/..."
+```
+
+Turn each one on or off in `Config.StaffLog`. Without the webhook nothing is posted.
+
 ## Exports
 
 ```lua

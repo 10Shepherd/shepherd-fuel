@@ -164,6 +164,8 @@ local function finish(session, reason)
             mode = session.request.mode,
         })
     end
+
+    StaffLogSession(session, reason)
 end
 
 local function deliver(session, now)

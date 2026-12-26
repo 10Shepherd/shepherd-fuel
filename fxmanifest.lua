@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'shepherd-fuel'
 description 'Standalone fuel and EV charging with server-side consumption'
-version '1.1.0'
+version '1.2.0'
 
 dependencies {
     '/server:7290',
@@ -32,6 +32,7 @@ client_scripts {
 server_scripts {
     'server/snapshot.lua',
     'server/ledger.lua',
+    'server/stafflog.lua',
     'server/jerrycan.lua',
     'server/sessions.lua',
     'server/main.lua',
