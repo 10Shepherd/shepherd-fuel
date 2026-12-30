@@ -1,5 +1,4 @@
--- The source of truth for fuel. Entity(vehicle).state.fuel is a copy published from here for clients to read,
--- and is never read back.
+-- The source of truth for fuel. The state bag is a published copy and is never read back.
 
 Ledger = {}
 
@@ -20,7 +19,6 @@ local function setFuel(vehicle, record, fuel, force)
     if ranOut or change >= Config.State.publishStep or (force and change > 0) then publish(vehicle, record) end
 end
 
--- Returns the vehicle's record, creating it if needed. Nil if it isn't a vehicle that uses fuel.
 function Ledger.track(vehicle)
     local record = records[vehicle]
     if record then return record end
@@ -55,7 +53,6 @@ function Ledger.add(vehicle, percent)
     return true
 end
 
--- Push the exact level out, ignoring publishStep
 function Ledger.flush(vehicle)
     local record = records[vehicle]
 
@@ -86,7 +83,7 @@ for _, saved in ipairs(Snapshot.vehicles) do
     end
 end
 
--- Without sv_stateBagStrictMode a client can write to the state of entities it owns. Put our value back when it does.
+-- Clients can write to the state of entities they own, so put our value back.
 AddStateBagChangeHandler(key, nil, function(bagName, _, value)
     if bagName:sub(1, 7) ~= 'entity:' then return end
 
@@ -95,7 +92,7 @@ AddStateBagChangeHandler(key, nil, function(bagName, _, value)
     if not record or record.restoring then return end
     if type(value) == 'number' and math.abs(value - record.published) < 0.01 then return end
 
-    -- The write lands after this handler returns, so correct it a moment later. The flag keeps spam to one timer.
+    -- The write lands after this handler returns
     record.restoring = true
 
     SetTimeout(250, function()
@@ -109,7 +106,6 @@ AddEventHandler('entityRemoved', function(entity)
     records[entity] = nil
 end)
 
--- Percent used over the given number of seconds
 local function getUsage(vehicle, profile, seconds)
     local settings = Config.Consumption
     local speed = math.min(#GetEntityVelocity(vehicle), 150.0)
@@ -131,7 +127,7 @@ local function consume(seconds)
         if not DoesEntityExist(vehicle) then
             records[vehicle] = nil
         elseif record.fuel > 0 and GetIsVehicleEngineRunning(vehicle) and NetworkGetEntityOwner(vehicle) > 0 then
-            -- With no owner nobody is simulating it, and the engine and speed are left over from whoever was
+            -- Without an owner, engine and speed are stale
             setFuel(vehicle, record, record.fuel - getUsage(vehicle, record.profile, seconds))
         end
     end

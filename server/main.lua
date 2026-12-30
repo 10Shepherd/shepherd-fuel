@@ -15,7 +15,6 @@ local function isLimited(source, action)
     return false
 end
 
--- Turns whatever the client sent into a request with a real vehicle, or nil
 local function parseRequest(data)
     if type(data) ~= 'table' or math.type(data.netId) ~= 'integer' or data.netId <= 0 then return end
 
@@ -32,8 +31,6 @@ local function parseRequest(data)
         return { mode = data.mode, vehicle = vehicle }
     end
 end
-
--- Every callback returns a table: { error = locale key } or the result
 
 lib.callback.register('shepherd-fuel:server:quote', function(source, data)
     if isLimited(source, 'quote') then return { error = 'slow_down' } end
@@ -101,7 +98,9 @@ lib.callback.register('shepherd-fuel:server:fillCan', function(source, data)
 end)
 
 RegisterNetEvent('shepherd-fuel:server:holdCan', function()
-    if Config.JerryCan.enabled and not isLimited(source, 'holdCan') then JerryCan.hold(source) end
+    if Config.JerryCan.enabled and not isLimited(source, 'holdCan') and JerryCan.isHolding(source) then
+        JerryCan.hold(source)
+    end
 end)
 
 RegisterNetEvent('shepherd-fuel:server:spill', function(units)
@@ -146,7 +145,7 @@ if Config.AdminCommand.enabled then
     end)
 end
 
--- Server exports. All of them take a vehicle entity handle, not a network id.
+-- These take an entity handle, not a network id.
 
 exports('GetFuel', function(vehicle)
     local record = Ledger.track(vehicle)
@@ -163,7 +162,6 @@ exports('GetFuelType', function(vehicle)
     return Fuel.getProfile(vehicle).fuelType
 end)
 
--- Catch config typos at startup rather than at the pump
 local function checkConfig()
     local function check(fuelType, where)
         if fuelType and fuelType ~= 'none' and not Config.FuelTypes[fuelType] then

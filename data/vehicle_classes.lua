@@ -1,5 +1,5 @@
--- Vanilla model -> vehicle class. GetVehicleClass only exists on the client, so the server needs its own copy.
--- Generated from game data. For addon vehicles, use Config.Models in config/vehicles.lua instead of editing this.
+-- Vanilla model -> vehicle class, because GetVehicleClass only exists on the client.
+-- For addon vehicles, use Config.Models in config/vehicles.lua.
 
 VehicleClasses = {
     [0] = { -- Compacts

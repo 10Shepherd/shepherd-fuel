@@ -1,6 +1,3 @@
--- A session is one player filling, or siphoning, one vehicle. The server decides how fast it goes and when it's done.
--- The client only asks to start or stop.
-
 Sessions = {}
 
 local byPlayer = {}
@@ -33,7 +30,6 @@ function Sessions.checkDispenser(source, stationId, dispenserId)
     return station, dispenser
 end
 
--- Whether an engine that's running is fine, or at least only dangerous
 local function allowsEngine(profile, mode)
     if not Config.Refuel.requireEngineOff then return true end
     return Config.EngineFire.enabled and mode ~= 'siphon' and profile.fuel ~= nil and profile.fuel.liquid
@@ -47,7 +43,6 @@ local function isOccupied(vehicle)
     return false
 end
 
--- Checks everything about a refuel that can change while it's running.
 -- request = { mode = 'pump', vehicle, station, dispenser } or { mode = 'can' or 'siphon', vehicle }
 function Sessions.check(source, request)
     local ped, reason = Sessions.checkPlayer(source)
@@ -100,7 +95,7 @@ local function quoteSiphon(source, record)
     return { fuel = record.fuel, profile = profile, units = math.min(room, inTank) }
 end
 
--- Returns { fuel, profile, units } for filling to a target percent, or nil and a reason
+-- Returns { fuel, profile, units }, or nil and a reason
 function Sessions.quote(source, request, target)
     local ok, reason = Sessions.check(source, request)
     if not ok then return nil, reason end
@@ -211,7 +206,6 @@ local function catchesFire(session, now)
         and math.random() < Config.EngineFire.chance / 100 * seconds
 end
 
--- Runs only while someone is refuelling
 local function startLoop()
     if running then return end
     running = true
@@ -286,7 +280,7 @@ function Sessions.stop(source, id)
     local session = byPlayer[source]
 
     if session and session.id == id then
-        -- Settle up to this moment first, so stopping between ticks doesn't lose any fuel
+        -- Settle first, so stopping between ticks loses no fuel
         if Sessions.check(source, session.request) then deliver(session, GetGameTimer()) end
         finish(session, 'cancelled')
     end

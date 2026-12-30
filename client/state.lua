@@ -1,5 +1,3 @@
--- Copies fuel from the state bag into the game. Nothing here sends anything to the server.
-
 State = {}
 
 local key = Config.State.key
@@ -13,7 +11,6 @@ local function applyFuel(vehicle, fuel)
     if math.abs(GetVehicleFuelLevel(vehicle) - fuel) > 0.05 then SetVehicleFuelLevel(vehicle, fuel + 0.0) end
 end
 
--- The game's own fuel use would fight with the server's numbers
 SetFuelConsumptionState(false)
 
 AddStateBagChangeHandler(key, nil, function(bagName, _, value)
@@ -44,21 +41,20 @@ end
 
 local current = 0
 
--- Runs once a second, only while you're in a vehicle
 local function watchVehicle(vehicle)
     current = current + 1
     local id = current
     local last = 101
 
     CreateThread(function()
-        Wait(0) -- ox_lib updates cache.vehicle after telling us about it
+        Wait(0) -- ox_lib updates cache.vehicle after the callback
 
         while id == current and cache.vehicle == vehicle and DoesEntityExist(vehicle) do
             local fuel = State.getFuel(vehicle)
             local isEmpty = false
 
             if fuel then
-                -- Catches vehicles that streamed in after their state did
+                -- Vehicles can stream in after their state
                 applyFuel(vehicle, fuel)
 
                 if cache.seat == -1 then

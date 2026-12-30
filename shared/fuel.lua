@@ -2,7 +2,7 @@ lib.locale()
 
 Fuel = {}
 
--- joaat, GetEntityModel and GetSelectedPedWeapon don't agree on signedness
+-- joaat and the model natives don't agree on signedness
 function Fuel.hash(value)
     return (type(value) == 'number' and value or joaat(value)) & 0xFFFFFFFF
 end
@@ -55,12 +55,11 @@ local function buildProfile(model, vehicleType)
     merge(profile, override)
 
     profile.vehicleType = vehicleType
-    profile.fuel = Config.FuelTypes[profile.fuelType] -- nil when the vehicle is excluded
+    profile.fuel = Config.FuelTypes[profile.fuelType]
 
     return profile
 end
 
--- Client and server both use this, so they always agree on a vehicle
 function Fuel.getProfile(vehicle)
     local model = Fuel.hash(GetEntityModel(vehicle))
     local profile = profiles[model]
@@ -69,7 +68,7 @@ function Fuel.getProfile(vehicle)
         local vehicleType = GetVehicleType(vehicle)
         profile = buildProfile(model, vehicleType or 'automobile')
 
-        -- A nil type means the entity isn't ready yet, so don't remember that answer
+        -- A nil type means the entity isn't ready yet, so don't cache it
         if vehicleType then profiles[model] = profile end
     end
 

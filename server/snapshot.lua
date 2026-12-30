@@ -1,11 +1,11 @@
--- Carries fuel levels and jerry cans over a restart of this resource. Not a server restart, the vehicles are gone by then.
+-- Carries fuel over a restart of this resource.
 
 Snapshot = {}
 
 local key = 'snapshot'
 local convar = 'shepherd_fuel_run'
 
--- Convars last until the server process ends, so this tells one server run from the next
+-- Convars last until the server process ends
 local run = GetConvar(convar, '')
 if run == '' then
     run = ('%d-%d'):format(os.time(), math.random(1000000))

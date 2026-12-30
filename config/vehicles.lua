@@ -5,12 +5,12 @@
 -- tank      size in litres or kWh, sets how long a fill takes
 -- perKm     percent of the tank used per km
 -- idle      percent of the tank used per minute with the engine on
--- reach     metres from the centre of the vehicle to its furthest edge, roughly. Used by the server's distance checks
--- maxSpeed  optional, overrides Config.Refuel.maxVehicleSpeed. Boats need it because waves move them
+-- reach     metres from the centre of the vehicle to its furthest edge, roughly
+-- maxSpeed  optional, overrides Config.Refuel.maxVehicleSpeed
 
 Config.DefaultVehicle = { fuelType = 'gasoline', tank = 60.0, perKm = 2.0, idle = 0.25, reach = 5.0 }
 
--- What GetVehicleType returns. This is all the server knows about an addon vehicle that isn't in Config.Models
+-- From GetVehicleType. Addon vehicles that aren't in Config.Models only get these
 Config.Types = {
     bike = { tank = 18.0, perKm = 1.8, reach = 3.0 },
     boat = { tank = 150.0, perKm = 2.5, reach = 10.0, maxSpeed = 3.0 },
@@ -42,7 +42,6 @@ Config.Classes = {
     [21] = { fuelType = 'none' }, -- Trains
 }
 
--- Applied to everything in Config.ElectricModels
 Config.ElectricVehicle = { fuelType = 'electric', tank = 75.0, perKm = 1.8, idle = 0.05 }
 
 -- The models GTA itself flags as electric

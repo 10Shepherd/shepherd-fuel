@@ -128,7 +128,7 @@ exports['shepherd-fuel']:GetFuelType(vehicle)
 
 ## Limits
 
-- The jerry can is the plain GTA weapon, and its contents belong to the player rather than the can. One from a weapon menu starts empty, which shows as 1 ammo. Set `Config.JerryCan.startingFuel` to `'gasoline'` to start them full. Spawning another while you still have one doesn't refill it.
+- The jerry can is the plain GTA weapon, and its contents belong to the player rather than the can. One from a weapon menu starts empty, which shows as 1 ammo. Set `Config.JerryCan.startingFuel` to `'gasoline'` to start them full; the same player gets a full one at most every `startingFuelCooldown` minutes (10), and an empty one in between. Spawning another while you still have one doesn't refill it.
 - By default FiveM lets clients write to the state of vehicles they own. This script never reads that back, and puts its own value in place again.
 - Engine state and speed come from whoever is driving, because that's how FiveM syncs vehicles. A modified client could fake them to burn less fuel, but can't add any.
 
@@ -147,6 +147,10 @@ exports['shepherd-fuel']:GetFuelType(vehicle)
 - [ ] **Two players:** both see the same level after a fill, after swapping drivers, and after one drives away and back. The second player can't fill a vehicle that's already being filled
 - [ ] **Bad requests:** from a client console or test resource, call `lib.callback.await('shepherd-fuel:server:start', false, { mode = 'pump', netId = 1, station = 1, dispenser = 1, target = 9999 })` and `Entity(vehicle).state:set('fuel', 100, true)`. The first is refused and the second reverts
 - [ ] **Restart:** `restart shepherd-fuel` during a fill. The animation clears, and the vehicle and jerry can keep their levels
+
+## Changelog
+
+Changes between releases are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

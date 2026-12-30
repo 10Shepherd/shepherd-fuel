@@ -1,8 +1,7 @@
 -- label       shown in menus
 -- fuels       what it sells, keys from Config.FuelTypes
--- dispensers  one vec3 per pump. The server checks distance against these, so an unlisted pump won't work.
---             Use vec4 (w = heading) when prop is set.
--- prop        optional, spawns this model at each dispenser. Leave it out where the map already has pumps.
+-- dispensers  one vec3 per pump, or vec4 (w = heading) when prop is set. Unlisted pumps don't work.
+-- prop        optional, spawns this model at each dispenser
 -- hose        optional, overrides Config.Distances.hose
 -- blip        optional, false hides it
 
@@ -10,7 +9,7 @@ local road = { 'gasoline', 'diesel' }
 local electric = { 'electric' }
 local aviation = { 'aviation' }
 
--- GTA has no charger model, so this is a parking pay machine. Swap in a streamed one if you have it.
+-- GTA has no charger model, so this is a parking pay machine
 local charger = 'prop_parkingpay'
 local pump = 'prop_gas_pump_1d'
 

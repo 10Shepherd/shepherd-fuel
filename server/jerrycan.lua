@@ -1,6 +1,3 @@
--- What's in each player's jerry can. The client shows it as the weapon's ammo, see client/jerrycan.lua.
--- Lost when the player leaves.
-
 JerryCan = {}
 
 local weapon = Fuel.hash(Config.JerryCan.weapon)
@@ -16,17 +13,30 @@ function JerryCan.sync(source)
     end
 end
 
--- A can we haven't seen before, from a weapon menu or a pickup
+local freeAt = {} -- [license] = game time of the next full can
+
+-- Clients report lost cans themselves, so limit how often that gives a full one
+local function takeStartingFuel(source)
+    local fuelType = Config.JerryCan.startingFuel
+    if not fuelType then return false end
+
+    local owner = GetPlayerIdentifierByType(source, 'license') or source
+    local now = GetGameTimer()
+    if (freeAt[owner] or 0) > now then return false end
+
+    freeAt[owner] = now + (Config.JerryCan.startingFuelCooldown or 10) * 60000
+    return fuelType
+end
+
 function JerryCan.hold(source)
     if not cans[source] then
-        local fuelType = Config.JerryCan.startingFuel
+        local fuelType = takeStartingFuel(source)
         cans[source] = { fuelType = fuelType, units = fuelType and Config.JerryCan.capacity or 0.0 }
     end
 
     JerryCan.sync(source)
 end
 
--- Fuel poured on the ground. Lowering is all a client can do.
 function JerryCan.spill(source, units)
     local can = cans[source]
 
@@ -53,7 +63,7 @@ function JerryCan.allows(fuelType)
     return false
 end
 
--- Fills the can in the player's hand, or gives them a full one. Returns nil and a reason if it can't.
+-- Returns nil and a reason if it can't.
 function JerryCan.fill(source, fuelType)
     local holding = JerryCan.isHolding(source)
     local can = holding and cans[source]
@@ -90,7 +100,6 @@ function JerryCan.export()
     return list
 end
 
--- Server ids aren't reused while the server is up, so these are still the same players
 for _, saved in ipairs(Snapshot.cans) do
     if DoesPlayerExist(saved.source) and (saved.units <= 0 or JerryCan.allows(saved.fuelType)) then
         cans[saved.source] = { fuelType = saved.fuelType, units = saved.units }

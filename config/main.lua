@@ -39,8 +39,7 @@ Config.Refuel = {
     walkToVehicle = true, -- walk to the fuel cap first (cars and bikes)
 }
 
--- Lets people refuel with the engine on, at the risk of a fire. Liquid fuel only, chargers still need it off.
--- The fire is a real one: it spreads, hurts people and can blow up vehicles and pumps, so expect some abuse.
+-- Refuelling with the engine on can start a real fire that spreads. Chargers still need the engine off.
 Config.EngineFire = {
     enabled = false,
     chance = 1.0, -- percent per second, so about 14% over a 15 second fill
@@ -58,9 +57,10 @@ Config.JerryCan = {
     enabled = true,
     weapon = 'WEAPON_PETROLCAN',
     capacity = 20.0, -- units
-    flow = 2.0, -- units per second when pouring
+    flow = 2.0, -- units per second
     fuelTypes = { 'gasoline', 'diesel' },
-    startingFuel = false, -- cans from a weapon menu or pickup start empty. Set a fuel type to start them full of it
+    startingFuel = false, -- false = empty, or a fuel type to start full
+    startingFuelCooldown = 10, -- minutes between full cans per player, 0 = no limit
 
     -- Taking fuel out of a parked vehicle, into the can
     siphon = {
@@ -99,7 +99,7 @@ Config.Animations = {
     charger = {
         anim = { dict = 'timetable@gardener@filling_can', clip = 'gar_ig_5_filling_can', flag = 49 },
     },
-    jerryCan = { -- the can is already in the player's hand
+    jerryCan = {
         anim = { dict = 'weapon@w_sp_jerrycan', clip = 'fire', flag = 49 },
     },
     siphon = {
@@ -125,14 +125,14 @@ Config.AdminCommand = {
 Config.StaffLog = {
     username = 'Fuel log',
     events = {
-        refuelled = true, -- at a pump or charger. The busiest one, turn it off if it's too much
+        refuelled = true, -- can be busy
         jerryCanFilled = true,
         jerryCanPoured = true,
         siphoned = true,
         engineFire = true,
-        setFuel = true, -- the admin command
+        setFuel = true,
     },
 }
 
--- Prints to the server console when there's a new release on GitHub
+-- Logs new GitHub releases to the server console
 Config.VersionCheck = true

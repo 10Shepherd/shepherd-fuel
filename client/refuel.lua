@@ -1,8 +1,8 @@
 Refuel = {}
 
 local busy = false
-local activeId -- session id from the server, set while a refuel is running
-local result -- what the server said when it ended
+local activeId
+local result
 
 local function notify(type, message)
     lib.notify({ type = type, description = message })
@@ -25,12 +25,11 @@ local function getBoxDistance(vehicle, coords, min, max)
     )
 end
 
--- Distance from a point to the vehicle's bounding box, so long vehicles work the same as small ones
+-- Distance from a point to the vehicle's bounding box.
 function Refuel.getDistance(vehicle, coords)
     return getBoxDistance(vehicle, coords, GetModelDimensions(GetEntityModel(vehicle)))
 end
 
--- The same, for measuring one vehicle against many points. Only looks the bounding box up once.
 function Refuel.distanceFrom(vehicle)
     local min, max
 
@@ -43,10 +42,10 @@ function Refuel.distanceFrom(vehicle)
     end
 end
 
--- Not many vehicles have a petrol cap bone, so fall back to a rear wheel
+-- Few vehicles have a petrol cap bone, so fall back to a rear wheel
 local capBones = { 'petrolcap', 'petroltank_l', 'petroltank_r', 'petroltank', 'wheel_lr', 'wheel_rr' }
 
--- Where to stand and what to look at. No stand point for boats and aircraft, their bounding boxes are mostly wing.
+-- No stand point for boats and aircraft: their bounding boxes are mostly wing.
 local function getPositions(vehicle)
     local vehicleType = GetVehicleType(vehicle)
     if vehicleType ~= 'automobile' and vehicleType ~= 'bike' then return nil, GetEntityCoords(vehicle) end
@@ -67,7 +66,7 @@ local function getPositions(vehicle)
     offset = offset or vec3(0.0, min.y * 0.6, 0.0)
 
     local side = offset.x
-    if math.abs(side) < 0.2 then -- in the middle, like on a bike, so use the side the player is on
+    if math.abs(side) < 0.2 then
         local ped = GetEntityCoords(cache.ped)
         side = GetOffsetFromEntityGivenWorldCoords(vehicle, ped.x, ped.y, ped.z).x
     end
@@ -109,7 +108,7 @@ local function approach(vehicle, station, dispenser)
     return face
 end
 
--- Load the dict ourselves first. ox_lib throws on a bad one, and a missing animation shouldn't stop a refuel.
+-- ox_lib throws on a bad dict, and a missing animation shouldn't stop a refuel.
 local function loadAnimation(name)
     local data = Config.Animations[name]
     local anim = data and data.anim
@@ -120,7 +119,7 @@ local function loadAnimation(name)
         return
     end
 
-    return lib.table.clone(anim) -- ox_lib may change the table, so hand it a copy
+    return lib.table.clone(anim) -- ox_lib may change the table
 end
 
 local function request(name, data)
@@ -183,7 +182,6 @@ local modes = {
     siphon = { animation = 'siphon', label = 'progress_siphon' },
 }
 
--- mode is 'pump', 'can' or 'siphon'. Only 'pump' has a station.
 local function fill(mode, vehicle, station, dispenser)
     if not NetworkGetEntityIsNetworked(vehicle) then return notify('error', locale('not_networked')) end
 
@@ -216,7 +214,6 @@ local function fill(mode, vehicle, station, dispenser)
 
     activeId = session.id
 
-    -- The bar is only for show, the server keeps its own time
     if not (result and result.id == activeId) then
         local completed = lib.progressBar({
             label = locale(display.label),
@@ -241,7 +238,7 @@ local function fill(mode, vehicle, station, dispenser)
         activeId = nil
         showResult(result.data)
 
-        -- Explosion type 3 is a molotov. The game syncs it to everyone.
+        -- Explosion type 3 is a molotov
         if result.data.reason == 'fire' and position then
             AddExplosion(position.x, position.y, position.z, 3, 0.5, true, false, 0.5)
         end
@@ -250,7 +247,6 @@ local function fill(mode, vehicle, station, dispenser)
     end
 end
 
--- Runs one action at a time and always cleans up, even if it errors
 local function run(action, ...)
     if busy or lib.progressActive() then return notify('error', locale('busy')) end
     if cache.vehicle or IsEntityDead(cache.ped) then return notify('error', locale('invalid_state')) end
@@ -317,7 +313,6 @@ end
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= cache.resource or not busy then return end
 
-    -- ox_lib owns the animation and drops it when the progress ends
     if lib.progressActive() then lib.cancelProgress() end
     lib.closeInputDialog()
     ClearPedTasks(cache.ped)

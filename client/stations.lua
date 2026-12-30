@@ -1,5 +1,5 @@
-local active = {} -- [station id] = station, only the ones close enough to matter
-local props = {} -- [station id] = spawned objects
+local active = {}
+local props = {}
 
 local function deleteProps(id)
     for _, object in ipairs(props[id] or {}) do
@@ -9,7 +9,6 @@ local function deleteProps(id)
     props[id] = nil
 end
 
--- Local objects, so nothing is networked. The target zone works even if the model doesn't load.
 local function spawnProps(station)
     local ok, model = pcall(lib.requestModel, station.prop, 5000)
     if not ok then return lib.print.warn(("couldn't load prop '%s' for %s"):format(station.prop, station.label)) end
@@ -35,7 +34,6 @@ local function spawnProps(station)
     SetModelAsNoLongerNeeded(model)
 end
 
--- Closest dispenser that passes the filter. measure returns the distance to a dispenser.
 local function findDispenser(measure, filter)
     local bestStation, bestId, bestDistance
 
@@ -70,7 +68,7 @@ local function findForVehicle(vehicle, filter)
     return findDispenser(Refuel.distanceFrom(vehicle), filter)
 end
 
--- Match a pump prop to its entry in Config.Stations. Stations that spawn their own props use zones instead.
+-- Stations that spawn their own props use zones instead.
 local function findForPump(entity)
     local coords = GetEntityCoords(entity)
 
@@ -112,7 +110,6 @@ end
 
 local reach = Config.Distances.target
 
--- Pumps that are already on the map
 exports.ox_target:addModel(Config.PumpModels, {
     {
         name = 'shepherd-fuel:pump',
@@ -144,7 +141,6 @@ exports.ox_target:addModel(Config.PumpModels, {
     },
 })
 
--- Chargers and pumps this script spawns
 local function addZones(station)
     for id, coords in ipairs(station.dispensers) do
         local options = {
@@ -287,7 +283,6 @@ end
 AddEventHandler('onResourceStop', function(resource)
     if resource ~= cache.resource then return end
 
-    -- ox_target drops our options and zones on its own
     for id in pairs(props) do
         deleteProps(id)
     end

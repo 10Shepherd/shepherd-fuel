@@ -1,16 +1,16 @@
--- Posts to a staff-only Discord channel. The URL is a secret: it is only read from the convar and never logged.
+-- The webhook URL is a secret: never log it.
 
 local CONVAR = 'shepherd_fuel_log_webhook'
 local SEND_INTERVAL_MS = 3000
 local POST_TIMEOUT_MS = 15000
 local MAX_BACKLOG = 200
 local MAX_EMBEDS = 10 -- Discord's limit per message
-local MAX_MESSAGE = 5500 -- Discord allows 6000 characters over all embeds of a message
+local MAX_MESSAGE = 5500 -- Discord allows 6000 over all embeds
 local MAX_TRIES = 3
 
 local COLORS = { green = 5763719, red = 15548997, orange = 15105570, blue = 3447003 }
 
-local backlog = {} -- embeds, already encoded
+local backlog = {}
 local running = false
 local url = GetConvar(CONVAR, '')
 
@@ -20,11 +20,10 @@ if url ~= '' and not url:match('^https://discord%.com/api/webhooks/%d+/[%w_%-]+$
     print(('^1[error]^7 %s is not a Discord webhook URL: nothing is posted to Discord'):format(CONVAR))
 end
 
--- Players choose their names and texts: no colour codes, control characters or markdown.
 local function escape(value, maxLength)
     local text = tostring(value):gsub('%^%d', ''):gsub('%c', ' ')
     if not utf8.len(text) then
-        text = text:gsub('[\128-\255]', '?') -- Discord refuses the whole message otherwise
+        text = text:gsub('[\128-\255]', '?') -- Discord rejects invalid UTF-8
     end
     maxLength = maxLength or 200
     if utf8.len(text) > maxLength then
@@ -43,7 +42,6 @@ local function post(embeds)
         end
     end
 
-    -- allowed_mentions: names and mentions in a post ping nobody
     local body = ('{"username":%s,"allowed_mentions":{"parse":[]},"embeds":[%s]}'):format(
         json.encode(Config.StaffLog.username),
         table.concat(embeds, ',')
@@ -89,7 +87,7 @@ local function send()
     end
 end
 
--- fields: { name, value } pairs, with values already escaped. Doesn't yield.
+-- fields: { name, value } pairs, values already escaped.
 local function enqueue(title, color, fields)
     local list = {}
     for i, field in ipairs(fields) do
@@ -156,8 +154,7 @@ local function log(kind, source, info)
     enqueue(TITLES[kind][1], TITLES[kind][2], fields)
 end
 
--- kind is a key of Config.StaffLog.events. info = { vehicle, station, amount }, all optional.
--- Never throws: a problem in here mustn't stop the refuelling loop.
+-- kind: a key of Config.StaffLog.events. info: { vehicle, station, amount }, all optional.
 function StaffLog(kind, source, info)
     if url == '' or not Config.StaffLog.events[kind] then return end
 
@@ -165,7 +162,6 @@ function StaffLog(kind, source, info)
     if not ok then print(('^1[error]^7 the staff log failed: %s'):format(tostring(err))) end
 end
 
--- A refuel, pour or siphon that ended, whether it was finished or stopped early
 function StaffLogSession(session, reason)
     local isFire = reason == 'fire'
     if session.delivered < 0.05 and not isFire then return end

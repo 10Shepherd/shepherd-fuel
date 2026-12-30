@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'shepherd-fuel'
 description 'Standalone fuel and EV charging with server-side consumption'
-version '1.2.0'
+version '1.3.0'
 
 dependencies {
     '/server:7290',
