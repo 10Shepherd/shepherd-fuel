@@ -6,6 +6,17 @@ local nextId = 0
 local running = false
 local tolerance = Config.Distances.tolerance
 
+-- shepherd-ambulancejob decides who is down when it runs: it keeps the peds of downed players alive for the game.
+local function isDown(source)
+    if GetResourceState('shepherd-ambulancejob') ~= 'started' then return false end
+
+    local ok, down = pcall(function()
+        return exports['shepherd-ambulancejob']:IsDown(source)
+    end)
+
+    return ok and down == true
+end
+
 local function isAlive(ped)
     return ped ~= 0 and DoesEntityExist(ped) and GetEntityHealth(ped) > 0
 end
@@ -13,7 +24,7 @@ end
 function Sessions.checkPlayer(source)
     local ped = GetPlayerPed(source)
 
-    if not isAlive(ped) then return nil, 'invalid_state' end
+    if not isAlive(ped) or isDown(source) then return nil, 'invalid_state' end
     if GetVehiclePedIsIn(ped, false) ~= 0 then return nil, 'leave_vehicle' end
 
     return ped
