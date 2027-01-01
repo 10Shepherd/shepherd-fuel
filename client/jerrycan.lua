@@ -21,7 +21,6 @@ local function setAmmo(ammo)
     SetAmmoInClip(cache.ped, weapon, ammo)
 end
 
--- The game puts the can away at 0 ammo
 local function applyUnits(units)
     lastAmmo = math.max(1, math.floor(units / Config.JerryCan.capacity * getMaxAmmo() + 0.5))
     setAmmo(lastAmmo)

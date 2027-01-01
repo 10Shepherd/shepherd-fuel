@@ -63,7 +63,6 @@ function JerryCan.allows(fuelType)
     return false
 end
 
--- Returns nil and a reason if it can't.
 function JerryCan.fill(source, fuelType)
     local holding = JerryCan.isHolding(source)
     local can = holding and cans[source]

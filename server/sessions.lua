@@ -106,7 +106,6 @@ local function quoteSiphon(source, record)
     return { fuel = record.fuel, profile = profile, units = math.min(room, inTank) }
 end
 
--- Returns { fuel, profile, units }, or nil and a reason
 function Sessions.quote(source, request, target)
     local ok, reason = Sessions.check(source, request)
     if not ok then return nil, reason end

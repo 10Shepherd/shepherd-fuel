@@ -25,7 +25,6 @@ local function getBoxDistance(vehicle, coords, min, max)
     )
 end
 
--- Distance from a point to the vehicle's bounding box.
 function Refuel.getDistance(vehicle, coords)
     return getBoxDistance(vehicle, coords, GetModelDimensions(GetEntityModel(vehicle)))
 end

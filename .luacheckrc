@@ -1,8 +1,6 @@
--- luacheck configuration: https://luacheck.readthedocs.io
 std = 'lua54'
 max_line_length = 160
 
--- Tables this resource shares between its own files.
 globals = { 'Config', 'Fuel', 'JerryCan', 'Ledger', 'Refuel', 'Sessions', 'Snapshot', 'StaffLog',
     'StaffLogSession', 'State', 'VehicleClasses' }
 
@@ -29,5 +27,4 @@ read_globals = {
     'json', 'lib', 'locale', 'source', 'vec2', 'vec3', 'vec4',
 }
 
--- fxmanifest.lua is a declarative DSL, not normal Lua.
 files['fxmanifest.lua'] = { allow_defined_top = true, ignore = { '1' } }

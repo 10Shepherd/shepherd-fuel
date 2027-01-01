@@ -13,7 +13,6 @@ local function spawnProps(station)
     local ok, model = pcall(lib.requestModel, station.prop, 5000)
     if not ok then return lib.print.warn(("couldn't load prop '%s' for %s"):format(station.prop, station.label)) end
 
-    -- The player may have left while it loaded
     if active[station.id] and not props[station.id] then
         local objects = {}
 

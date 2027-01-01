@@ -1,5 +1,3 @@
--- Carries fuel over a restart of this resource.
-
 Snapshot = {}
 
 local key = 'snapshot'

@@ -87,7 +87,6 @@ local function send()
     end
 end
 
--- fields: { name, value } pairs, values already escaped.
 local function enqueue(title, color, fields)
     local list = {}
     for i, field in ipairs(fields) do
@@ -154,7 +153,6 @@ local function log(kind, source, info)
     enqueue(TITLES[kind][1], TITLES[kind][2], fields)
 end
 
--- kind: a key of Config.StaffLog.events. info: { vehicle, station, amount }, all optional.
 function StaffLog(kind, source, info)
     if url == '' or not Config.StaffLog.events[kind] then return end
 
